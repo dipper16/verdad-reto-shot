@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Verdad · Reto · Shot</title>
+<meta name="claude:search" content="Juego de cartas para tomar con amigos en el celular. Saca cartas al azar de verdades, retos y votaciones de ¿quién crees que...? con shots, más un comodín. Estilo retro colorido, parecido a Verdad o Tomar. Solo para mayores de 18.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<style>
+:root{--bg:#FFF8E7;--tx:#1B1B1B;--chip:#EADFC6;--f:'Anton',Impact,'Arial Narrow',sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--tx:#fff;--chip:#2A2A2A}}
+:root[data-theme="dark"]{--bg:#141414;--tx:#fff;--chip:#2A2A2A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;padding:18px 14px 28px}
+h1{font:400 26px/1 var(--f);margin:4px 0 0;letter-spacing:.5px;text-align:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chips button{font:400 14px var(--f);padding:8px 14px;border:0;border-radius:99px;background:var(--chip);color:var(--tx)}
+.chips button.on{background:#FF5CAA;color:#1B1B1B}
+.stage{perspective:900px}
+.card{width:min(78vw,330px);aspect-ratio:63/88;border-radius:6%;container-type:inline-size;position:relative;display:flex;flex-direction:column;overflow:hidden;font-family:var(--f);text-align:center;box-shadow:0 12px 30px #0005;cursor:pointer;user-select:none}
+.card::before{content:attr(data-w);position:absolute;left:0;right:0;top:6cqw;font-size:120cqw;line-height:1;color:#0000001a}
+.card>*{position:relative}
+.lab{font-size:5.6cqw;padding-top:9cqw;letter-spacing:.3px}
+.txt{flex:1;display:flex;align-items:center;justify-content:center;padding:0 9cqw;font-size:8.4cqw;line-height:1.2}
+.txt.m{font-size:7.4cqw}.txt.l{font-size:6.4cqw}
+.foot{padding:6cqw 3cqw;font-size:5.6cqw;background:#0000001f}
+.verdad{background:#F7E600;color:#1B1B1B}.quien{background:#FF5CAA;color:#1B1B1B}.comodin{background:#35D0E6;color:#1B1B1B}
+.reto{background:#1B1B1B;color:#fff}.reto .lab{color:#B6E634}.reto .foot{color:#F7E600}.reto::before{color:#ffffff12}
+.back{background:radial-gradient(circle at 15% 12%,#B26BFF 0 22%,#0000 23%),radial-gradient(circle at 92% 88%,#35D0E6 0 26%,#0000 27%),radial-gradient(circle at 8% 92%,#B6E634 0 17%,#0000 18%),radial-gradient(circle at 92% 10%,#FF5CAA 0 15%,#0000 16%),#1B1B1B;align-items:center;justify-content:center;color:#1B1B1B}
+.back::before{content:none}
+.oval{background:#FFF8E7;border-radius:50%;padding:11cqw 8cqw;font-size:15cqw;line-height:1.05}
+.oval small{display:block;font-size:8cqw;margin:1cqw 0}
+.hint{position:absolute!important;bottom:7cqw;font-size:5cqw;color:#fff}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:rotateY(80deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.go{font:400 20px var(--f);border:0;border-radius:99px;padding:15px 38px;background:#F7E600;color:#1B1B1B;box-shadow:0 5px 0 #0003}
+.go:active{transform:translateY(3px)}
+.meta{font-size:13px;opacity:.7;text-align:center}
+#gate{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;z-index:5}
+#gate h2{font:400 34px/1.05 var(--f);margin:0}#gate p{max-width:300px;margin:0;line-height:1.4}
+</style></head><body>
+<div id="gate"><h2>VERDAD · RETO · SHOT</h2><p>Juego solo para mayores de 18. Nadie obliga a nadie: cada quien puede pasar, tomar a su ritmo y un sorbo de agua también vale.</p><button class="go" id="enter">Soy mayor de 18, entrar</button></div>
+<h1>VERDAD · RETO · SHOT</h1>
+<div class="chips" id="chips"></div>
+<div class="stage"><div class="card back" id="card"><div class="oval">VERDAD<small>· RETO ·</small>SHOT</div><div class="hint">Toca para sacar carta</div></div></div>
+<button class="go" id="next">Sacar carta</button>
+<div class="meta" id="meta"></div>
+<script>
+const D=[["verdad","¿Cuál fue la peor excusa que inventaste para dejar a alguien?",1],["verdad","¿Qué es lo más loco que has hecho por amor?",1],["verdad","¿Cuál ha sido tu peor momento pasado de copas? Cuéntalo completo.",1],["verdad","¿A quién de esta mesa le contarías un secreto sin dudarlo?",1],["verdad","¿Qué es lo más raro que te ha pasado en una cita o en la cama?",2],["verdad","¿Cuál es el chisme más fuerte que te has guardado para ti?",2],["verdad","¿A quién de esta mesa le has tenido ganas alguna vez? Sin mentir.",2],["verdad","¿Cuál es tu mayor red flag?",1],["verdad","¿Qué es lo más caro o más tonto que has hecho por un ex?",1],["verdad","¿Cuál es ese mal hábito tuyo que nadie sabe?",1],["verdad","¿Cuál ha sido tu peor cita? Cuéntala con todos los detalles.",1],["verdad","¿Con qué famoso te darías un beso sin pensarlo?",1],["verdad","¿Cuál es el mensaje más cringe que has enviado?",2],["verdad","¿Qué recuerdo de tu vida amorosa borrarías para siempre?",2],["verdad","¿A quién has stalkeado en redes esta semana?",1],["verdad","¿Qué es lo más vergonzoso que has buscado en Google?",1],["verdad","¿Le diste like a una foto vieja de tu ex por error? Cuenta qué pasó.",1],["verdad","¿Cuál fue la última vez que lloraste y por qué?",1],["verdad","¿Cuándo fue la última vez que le mentiste a esta mesa?",2],["verdad","¿Cuál ha sido tu peor beso?",1],["verdad","¿A cuántas personas has besado en una sola noche? Nada de redondear.",1],["verdad","¿Cuál es tu fantasía más random que puedas confesar aquí?",2],["verdad","¿Qué es lo más atrevido que has hecho en un lugar público?",2],["verdad","¿Quién es tu crush actual? Mínimo, danos una pista.",1],["verdad","¿Qué harías si tu crush sale con alguien de esta mesa?",2],["verdad","¿Cuál es la mentira piadosa que dices más seguido?",1],["verdad","¿De quién de esta mesa has hablado mal a sus espaldas? Sin mentir.",2],["verdad","¿Con quién de esta mesa te darías un beso si te obligaran? Y por qué.",1],["verdad","¿Cuál es el secreto más grande que le has guardado a alguien de esta mesa?",2],["verdad","¿Qué es lo primero que miras en alguien que te gusta?",1],["verdad","¿Qué hay en tu celular que te daría vergüenza que viéramos?",2],["verdad","¿Qué parte de tu cuerpo te gusta más? Sin falsa modestia.",1],["verdad","¿Qué es lo más raro que te ha gustado de alguien?",1],["reto","Elige a alguien y jueguen piedra, papel o tijera. Quien pierda toma.",2],["reto","Baila como cuando crees que nadie te ve.",1],["reto","Haz una videollamada sorpresa a quien elija el grupo y dile que lo extrañas.",2],["reto","Elige a alguien para un duelo de miradas. Quien se ría primero toma.",1],["reto","Habla como si estuvieras en un reality de citas durante una ronda.",1],["reto","Inventa una historia hot con 5 palabras que elija el grupo.",2],["reto","Dale un beso en la mejilla a quien tú elijas, con mucho drama.",1],["reto","Improvisa un reggaetón de 4 versos sobre la persona que tienes enfrente.",1],["reto","Describe una película solo con mímica. Si no la adivinan en 30 segundos, toma.",1],["reto","Cambia una prenda con la persona de tu izquierda por el resto de la partida.",1],["reto","Cuenta tu momento más vergonzoso, pero actuándolo.",1],["reto","Cuenta tu mejor chisme en 20 segundos. Si no tienes, toma.",2],["reto","Pasa un chizito o una galleta de tu frente a tu boca sin usar las manos.",1],["reto","Imita el baile de una persona famosa hasta que adivinen quién es.",1],["reto","Muestra la última foto de tu galería. Si no te animas, toma.",2],["reto","Elige a dos personas para que se abracen 10 segundos, con mucho drama. Tú diriges.",1],["reto","Dile algo bonito y algo feo, con cariño, a cada persona de la mesa.",2],["reto","Susúrrale tu frase más coqueta a quien quieras. Si se ríe, los dos toman.",1],["reto","Manda un audio de 10 segundos a tu último chat diciendo “te extraño” y sin explicar nada.",2],["reto","Imita el sonido de un animal hasta que el grupo adivine cuál es.",1],["reto","Entrevista a alguien de la mesa como reportero chismoso durante 1 minuto.",1],["reto","Actúa una ruptura dramática de telenovela con una botella. 30 segundos.",1],["reto","Pon en tu estado de WhatsApp la frase que elija el grupo (nada ofensivo) por 1 hora.",2],["reto","Escríbele “hola, ¿cómo estás?” a un ex. Si no te animas, toma.",2],["reto","Declárale tu amor eterno a quien está a tu izquierda, con rodilla en el suelo y todo.",1],["reto","Deja que el grupo te pinte bigote y cejas. No te lo quitas hasta que termine el juego.",1],["reto","Califica del 1 al 10 a cada persona de la mesa. Si te niegas, toma.",1],["reto","Inventa en voz alta el perfil de Tinder de la persona a tu derecha.",1],["reto","Reparte 3 shots entre la mesa y dale una razón graciosa a cada persona.",2],["reto","Haz un baile sensual de 20 segundos para quien elija el grupo.",2],["reto","Perrea una silla durante 20 segundos como si fuera tu ex.",1],["reto","Habla en tercera persona hasta tu próximo turno.",1],["reto","Desfila como en pasarela. Si el grupo no te aplaude, toma.",1],["quien","tiene más chats sin responder?",1],["quien","sobreviviría menos tiempo sin celular?",1],["quien","confesaría un secreto bajo presión?",1],["quien","lloraría viendo una película de animales?",1],["quien","tiene el crush más prohibido?",2],["quien","se enamoraría de alguien en una sola noche?",1],["quien","se dormiría primero en una fiesta?",1],["quien","es más celoso o celosa?",1],["quien","se haría famoso por algo ridículo?",1],["quien","mandaría un mensaje al grupo equivocado?",1],["quien","tiene un crush secreto en esta mesa?",2],["quien","se perdería en su propia ciudad?",1],["quien","le escribiría a su ex a las 3 a. m.?",1],["quien","se despertaría sin saber dónde está?",2],["quien","se pasaría de copas primero?",1],["quien","tiene el historial de búsqueda más sospechoso?",2],["quien","le revisaría el celular a alguien para ver sus chats?",2],["quien","sería el peor guardando un secreto?",1],["quien","mandaría un mensaje caliente a la persona equivocada?",2],["quien","se mudaría a otro país por amor?",1],["quien","volvería con su ex por aburrimiento?",2],["quien","ha besado a más personas?",2],["quien","tiene más ex?",1],["quien","llegaría tarde a su propia boda?",1],["quien","se haría un tatuaje por impulso?",1],["quien","sería el último en irse de la fiesta?",1],["quien","le coquetearía a un mesero para conseguir descuento?",1],["quien","sería el mejor actor o actriz de novelas?",1],["quien","ganaría una pelea de almohadas?",1],["quien","lloraría en una boda ajena?",1],["quien","sería el primero en quitarse una prenda en una apuesta?",2],["quien","se enamora más rápido?",1],["quien","se casaría primero?",1],["comodin","Úsala cuando te toque una carta que no quieres y te salvas sin tomar.",0]];
+const LAB={verdad:"RESPONDE CON LA VERDAD",reto:"RETO",quien:"¿QUIÉN CREES QUE…",comodin:"COMODÍN"};
+const FIL=[["todas","Todas"],["verdad","Verdad"],["reto","Reto"],["quien","¿Quién?"]];
+let f="todas",pool=[],i=0,started=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+function build(){pool=shuffle(D.filter(c=>f==="todas"||c[0]===f));i=0}
+function chips(){$("chips").innerHTML=FIL.map(x=>`<button data-f="${x[0]}" class="${x[0]===f?"on":""}">${x[1]}</button>`).join("")}
+function draw(){
+  let msg="";
+  if(i>=pool.length){build();msg="Se acabó el mazo, lo barajé de nuevo. ";}
+  const [k,t,n]=pool[i++];started=true;
+  const s=n===1?"1 SHOT":n+" SHOTS";
+  const foot=k==="comodin"?"GUÁRDALA PARA LUEGO":k==="quien"?"LA MÁS VOTADA TOMA "+s:"O TOMA "+s;
+  const sz=t.length>80?"l":t.length>50?"m":"";
+  const c=$("card");
+  c.className="card "+k;c.dataset.w=k==="comodin"?"!":"?";
+  c.innerHTML=`<div class="lab">${LAB[k]}</div><div class="txt ${sz}">${t}</div><div class="foot">${foot}</div>`;
+  void c.offsetWidth;c.classList.add("pop");
+  $("next").textContent="Siguiente carta";
+  $("meta").textContent=msg+"Carta "+i+" de "+pool.length;
+}
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;f=b.dataset.f;build();chips();$("meta").textContent="Mazo barajado: "+pool.length+" cartas";};
+$("card").onclick=draw;$("next").onclick=draw;
+$("enter").onclick=()=>{$("gate").style.display="none"};
+build();chips();$("meta").textContent=pool.length+" cartas barajadas";
+</script></body></html>
